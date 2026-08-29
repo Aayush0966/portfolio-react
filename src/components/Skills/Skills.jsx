@@ -1,222 +1,168 @@
-import React, { useRef } from 'react';
+import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
-import 'devicon/devicon.min.css'; // Import devicons CSS
+import 'devicon/devicon.min.css';
 import SectionHeader from '../common/SectionHeader';
 
+/* ------------------------------------------------------------------ */
+/*  Skill data — preserved from the beloved Arsenal, extended          */
+/* ------------------------------------------------------------------ */
+const skills = [
+  { name: 'JavaScript', icon: 'devicon-javascript-plain colored', tint: '#F7DF1E' },
+  { name: 'TypeScript', icon: 'devicon-typescript-plain colored', tint: '#3178C6' },
+  { name: 'Python', icon: 'devicon-python-plain colored', tint: '#3776AB' },
+  { name: 'HTML5', icon: 'devicon-html5-plain colored', tint: '#E44D26' },
+  { name: 'ReactJS', icon: 'devicon-react-original colored', tint: '#61DAFB' },
+  { name: 'NodeJS', icon: 'devicon-nodejs-plain colored', tint: '#339933' },
+  { name: 'Next.js', icon: 'devicon-nextjs-plain colored', tint: '#8a8a8a' },
+  { name: 'Prisma', icon: 'devicon-prisma-plain colored', tint: '#5a67d8' },
+  { name: 'PostgreSQL', icon: 'devicon-postgresql-plain colored', tint: '#336791' },
+  { name: 'Express', icon: 'devicon-express-original colored', tint: '#8a8a8a' },
+  { name: 'Tailwind CSS', icon: 'devicon-tailwindcss-plain colored', tint: '#06B6D4' },
+  { name: 'MongoDB', icon: 'devicon-mongodb-plain colored', tint: '#47A248' },
+];
+
+const tools = [
+  { name: 'Git', icon: 'devicon-git-plain colored', tint: '#F05032' },
+  { name: 'GitHub', icon: 'devicon-github-original colored', tint: '#8a8a8a' },
+  { name: 'VS Code', icon: 'devicon-vscode-plain colored', tint: '#007ACC' },
+  { name: 'Postman', icon: 'devicon-postman-plain colored', tint: '#FF6C37' },
+  { name: 'Docker', icon: 'devicon-docker-plain colored', tint: '#2496ED' },
+  { name: 'Figma', icon: 'devicon-figma-plain colored', tint: '#F24E1E' },
+];
+
+/* ------------------------------------------------------------------ */
+/*  A single arsenal chip — colored aura + spring pop                  */
+/* ------------------------------------------------------------------ */
+const ArsenalChip = ({ item, variants }) => (
+  <motion.div
+    variants={variants}
+    className="group relative flex items-center gap-3 px-5 sm:px-7 py-3 sm:py-4 rounded-2xl border cursor-default"
+    style={{
+      background: 'var(--card)',
+      borderColor: 'var(--chip-border)',
+      backdropFilter: 'blur(10px)',
+      WebkitBackdropFilter: 'blur(10px)',
+      boxShadow: '0 14px 34px -18px var(--shadow-color)',
+    }}
+    whileHover={{
+      scale: 1.1,
+      y: -6,
+      borderColor: item.tint,
+      boxShadow: `0 18px 40px -12px ${item.tint}66`,
+      transition: { type: 'spring', stiffness: 340, damping: 15 },
+    }}
+    whileTap={{ scale: 0.94 }}
+  >
+    {/* Tinted aura that blooms on hover */}
+    <span
+      aria-hidden="true"
+      className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+      style={{ background: `radial-gradient(circle at 30% 20%, ${item.tint}2e, transparent 70%)` }}
+    />
+    <motion.i
+      className={`${item.icon} text-2xl sm:text-3xl relative z-10`}
+      whileHover={{ rotate: [0, -12, 12, 0], scale: 1.15 }}
+      transition={{ duration: 0.5 }}
+    />
+    <span
+      className="font-grotesk font-medium text-base sm:text-lg relative z-10"
+      style={{ color: 'var(--chip-text)' }}
+    >
+      {item.name}
+    </span>
+  </motion.div>
+);
+
+/* ------------------------------------------------------------------ */
+/*  Section                                                            */
+/* ------------------------------------------------------------------ */
 const SkillsSection = () => {
-    const sectionRef = useRef(null);
-    const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
+  const sectionRef = useRef(null);
+  const isInView = useInView(sectionRef, { once: true, amount: 0.15 });
 
-    const glowVariants = {
-        initial: { opacity: 0.5 },
-        animate: {
-          opacity: [0.5, 0.8, 0.5],
-          scale: [1, 1.2, 1],
-          transition: {
-            duration: 3,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          },
-        },
-      };
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1, transition: { staggerChildren: 0.05 } },
+  };
 
-    const sectionVariants = {
-        hidden: { opacity: 0 },
-        visible: {
-            opacity: 1,
-            transition: {
-                staggerChildren: 0.2,
-                delayChildren: 0.3,
-            },
-        },
-    };
+  const itemVariants = {
+    hidden: { opacity: 0, y: 26, scale: 0.92 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: { type: 'spring', stiffness: 220, damping: 18 },
+    },
+  };
 
-    const skills = [
-        {
-            name: "JavaScript",
-            icon: "devicon-javascript-plain colored",
-            color: "bg-[#F7DF1E]/10 hover:bg-[#F7DF1E]/20"
-        },
-        {
-            name: "TypeScript",
-            icon: "devicon-typescript-plain colored",
-            color: "bg-[#3178C6]/10 hover:bg-[#3178C6]/20"
-        },
-        {
-            name: "Python",
-            icon: "devicon-python-plain colored",
-            color: "bg-[#3776AB]/10 hover:bg-[#3776AB]/20"
-        },
-        {
-            name: "HTML5",
-            icon: "devicon-html5-plain colored", 
-            color: "bg-[#E44D26]/10 hover:bg-[#E44D26]/20"
-        },
-        {
-            name: "ReactJS",
-            icon: "devicon-react-original colored",
-            color: "bg-[#61DAFB]/10 hover:bg-[#61DAFB]/20"
-        },
-        {
-            name: "NodeJS",
-            icon: "devicon-nodejs-plain colored",
-            color: "bg-[#339933]/10 hover:bg-[#339933]/20"
-        },
-        {
-            name: "Next.js",
-            icon: "devicon-nextjs-plain colored",
-            color: "bg-[#000000]/10 hover:bg-[#000000]/20"
-        },
-        {
-            name: "Prisma",
-            icon: "devicon-prisma-plain colored",
-            color: "bg-[#2D3748]/10 hover:bg-[#2D3748]/20"
-        },
-        {
-            name: "PostgreSQL",
-            icon: "devicon-postgresql-plain colored",
-            color: "bg-[#336791]/10 hover:bg-[#336791]/20"
-        },
-        {
-            name: "Express",
-            icon: "devicon-express-original colored",
-            color: "bg-[#000000]/10 hover:bg-[#000000]/20"
-        },
-        {
-            name: "Tailwind CSS",
-            icon: "devicon-tailwindcss-plain colored",
-            color: "bg-[#06B6D4]/10 hover:bg-[#06B6D4]/20"
-        },
-        {
-            name: "MongoDB",
-            icon: "devicon-mongodb-plain colored",
-            color: "bg-[#47A248]/10 hover:bg-[#47A248]/20"
-        }
-    ];
+  const labelVariants = {
+    hidden: { opacity: 0, x: -20 },
+    visible: { opacity: 1, x: 0, transition: { duration: 0.6 } },
+  };
 
-    const tools = [
-        {
-            name: "Git",
-            icon: "devicon-git-plain colored",
-            color: "bg-[#F05032]/10 hover:bg-[#F05032]/20"
-        },
-        {
-            name: "GitHub",
-            icon: "devicon-github-original colored",
-            color: "bg-white/10 hover:bg-white/20"
-        },
-        {
-            name: "VS Code",
-            icon: "devicon-vscode-plain colored",
-            color: "bg-[#007ACC]/10 hover:bg-[#007ACC]/20"
-        },
-        {
-            name: "Postman",
-            icon: "devicon-postman-plain colored",
-            color: "bg-[#FF6C37]/10 hover:bg-[#FF6C37]/20"
-        },
-        {
-            name: "Docker",
-            icon: "devicon-docker-plain colored",
-            color: "bg-[#2496ED]/10 hover:bg-[#2496ED]/20"
-        },
-        {
-            name: "Figma",
-            icon: "devicon-figma-plain colored",
-            color: "bg-[#F24E1E]/10 hover:bg-[#F24E1E]/20"
-        }
-    ];
+  return (
+    <motion.section
+      id="arsenal"
+      ref={sectionRef}
+      className="scene vignette min-h-screen flex flex-col justify-center items-center py-28 px-4 sm:px-8"
+      initial="hidden"
+      animate={isInView ? 'visible' : 'hidden'}
+    >
+      {/* Atmosphere — the same breathing glows the Arsenal is loved for */}
+      <div className="scene-sky" style={{ opacity: 0.4 }} />
+      <div
+        className="orb orb-drift w-[36rem] h-[36rem] -top-52 -left-52"
+        style={{ background: 'var(--glow-a)' }}
+        aria-hidden="true"
+      />
+      <div
+        className="orb orb-drift-slow w-[36rem] h-[36rem] -bottom-52 -right-52"
+        style={{ background: 'var(--glow-b)' }}
+        aria-hidden="true"
+      />
+      <div className="film-grain" aria-hidden="true" />
 
-    const containerVariants = {
-        hidden: { opacity: 0 },
-        visible: {
-            opacity: 1,
-            transition: { staggerChildren: 0.1 }
-        }
-    };
+      <SectionHeader
+        scene="Scene 03 — The Arsenal"
+        title="The Arsenal"
+        tagline="Every craftsperson has a workshop. These are the instruments on the bench."
+      />
 
-    const itemVariants = {
-        hidden: { opacity: 0, y: 20 },
-        visible: {
-            opacity: 1,
-            y: 0,
-            transition: { duration: 0.5 }
-        }
-    };
+      {/* Technologies */}
+      <motion.p
+        variants={labelVariants}
+        className="font-grotesk text-xs uppercase tracking-[0.4em] mb-6"
+        style={{ color: 'var(--ink-faint)' }}
+      >
+        — Weapons of Choice —
+      </motion.p>
+      <motion.div
+        variants={containerVariants}
+        className="flex flex-wrap justify-center gap-3 sm:gap-4 max-w-6xl mb-16 sm:mb-20"
+      >
+        {skills.map((skill) => (
+          <ArsenalChip key={skill.name} item={skill} variants={itemVariants} />
+        ))}
+      </motion.div>
 
-
-
-
-    return (
-        <motion.section
-            ref={sectionRef}
-            className="min-h-screen flex flex-col justify-center items-center bg-gradient-to-br from-gray-900 via-gray-900 to-gray-800 py-12 sm:py-16 md:py-20 px-3 sm:px-6 md:px-10 relative overflow-hidden"
-            variants={sectionVariants}
-            initial="hidden"
-            animate={isInView ? "visible" : "hidden"}
-            exit="exit"
-        >
-            {/* Top Left Glow */}
-            <motion.div
-                className="absolute w-96 sm:w-[600px] h-96 sm:h-[600px] -top-48 sm:-top-64 -left-48 sm:-left-64 bg-emerald-500/20 rounded-full blur-3xl"
-                variants={glowVariants}
-                initial="initial"
-                animate="animate"
-            />
-            
-            {/* Bottom Right Glow */}
-            <motion.div
-                className="absolute w-96 sm:w-[600px] h-96 sm:h-[600px] -bottom-48 -right-48 bg-emerald-500/20 rounded-full blur-3xl"
-                variants={glowVariants}
-                initial="initial"
-                animate="animate"
-            />
-
-            {/* Technologies Section */}
-            <SectionHeader title="Technologies I Use" />
-            <motion.div
-                variants={containerVariants}
-                className="flex flex-wrap justify-center gap-3 sm:gap-4 md:gap-5 mb-12 sm:mb-16 md:mb-20 px-2 sm:px-4 max-w-7xl"
-            >
-                {skills.slice(0,9).map((skill, index) => (
-                    <motion.div
-                        key={index}
-                        variants={itemVariants}
-                        className={`flex items-center gap-2 sm:gap-3 px-4 sm:px-6 py-2 sm:py-3 rounded-full 
-                        ${skill.color} border border-white/10 
-                        transition-all duration-300 hover:border-white/20 hover:scale-110`}
-                    >
-                        <i className={`${skill.icon} text-2xl sm:text-3xl`}></i>
-                        <span className="text-white text-base sm:text-lg md:text-xl font-medium">
-                            {skill.name}
-                        </span>
-                    </motion.div>
-                ))}
-            </motion.div>
-
-            {/* Development Tools Section */}
-            <SectionHeader title="Development Tools" />
-            <motion.div
-                variants={containerVariants}
-                className="flex flex-wrap justify-center gap-3 sm:gap-4 md:gap-5 mb-12 sm:mb-16 md:mb-20 px-2 sm:px-4 max-w-7xl"
-            >
-                {tools.map((tool, index) => (
-                    <motion.div
-                        key={index}
-                        variants={itemVariants}
-                        className={`flex items-center gap-2 sm:gap-3 px-4 sm:px-6 py-2 sm:py-3 rounded-full 
-                        ${tool.color} border border-white/10 
-                        transition-all duration-300 hover:border-white/20 hover:scale-110`}
-                    >
-                        <i className={`${tool.icon} text-2xl sm:text-3xl`}></i>
-                        <span className="text-white text-base sm:text-lg md:text-xl font-medium">
-                            {tool.name}
-                        </span>
-                    </motion.div>
-                ))}
-            </motion.div>
-        </motion.section>
-    );
+      {/* Tools */}
+      <motion.p
+        variants={labelVariants}
+        className="font-grotesk text-xs uppercase tracking-[0.4em] mb-6"
+        style={{ color: 'var(--ink-faint)' }}
+      >
+        — Behind the Camera —
+      </motion.p>
+      <motion.div
+        variants={containerVariants}
+        className="flex flex-wrap justify-center gap-3 sm:gap-4 max-w-5xl"
+      >
+        {tools.map((tool) => (
+          <ArsenalChip key={tool.name} item={tool} variants={itemVariants} />
+        ))}
+      </motion.div>
+    </motion.section>
+  );
 };
 
 export default SkillsSection;

@@ -1,218 +1,259 @@
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Mail, Phone, MapPin, CheckCircle, XCircle  } from 'lucide-react';
+import {
+  Send,
+  Mail,
+  MapPin,
+  CheckCircle,
+  XCircle,
+  Github,
+  Linkedin,
+  Clapperboard,
+} from 'lucide-react';
 import emailjs from 'emailjs-com';
 import SectionHeader from '../common/SectionHeader';
+import portfolioData from '../../../userData';
+
+const { personalInfo } = portfolioData;
 
 const ContactMe = () => {
   const formRef = useRef();
-  const [alert, setAlert] = useState(null); // State for the alert message
+  const [alert, setAlert] = useState(null);
 
   const sendEmail = (e) => {
     e.preventDefault();
 
-    emailjs.sendForm(
-      import.meta.env.VITE_EMAILJS_SERVICE_ID,
-      import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-      formRef.current,
-      import.meta.env.VITE_EMAILJS_USER_ID
-    )
-    .then((result) => {
-        formRef.current.reset(); // Reset form
-        setAlert({ type: "success", message: "Message sent successfully!" });
-    }, (error) => {
-        setAlert({ type: "error", message: "Failed to send message, please try again." });
-    });
+    emailjs
+      .sendForm(
+        import.meta.env.VITE_EMAILJS_SERVICE_ID,
+        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+        formRef.current,
+        import.meta.env.VITE_EMAILJS_USER_ID
+      )
+      .then(
+        () => {
+          formRef.current.reset();
+          setAlert({ type: 'success', message: 'Message sent successfully!' });
+        },
+        () => {
+          setAlert({ type: 'error', message: 'Failed to send message, please try again.' });
+        }
+      );
 
-    // Hide the alert after 3 seconds
     setTimeout(() => setAlert(null), 3000);
+  };
+
+  const containerVariants = {
+    hidden: {},
+    visible: { transition: { staggerChildren: 0.14, delayChildren: 0.15 } },
+  };
+
+  const rise = {
+    hidden: { opacity: 0, y: 38, filter: 'blur(5px)' },
+    visible: {
+      opacity: 1,
+      y: 0,
+      filter: 'blur(0px)',
+      transition: { duration: 0.85, ease: [0.22, 1, 0.36, 1] },
+    },
   };
 
   const alertVariants = {
     hidden: { opacity: 0, y: -20 },
     visible: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: -20 }
+    exit: { opacity: 0, y: -20 },
   };
 
-  
+  const channels = [
+    { icon: Mail, label: 'Fan Mail', value: personalInfo.email, href: `mailto:${personalInfo.email}` },
+    { icon: MapPin, label: 'Filming Location', value: personalInfo.location, href: null },
+    { icon: Github, label: 'Cutting Room', value: 'github.com/Aayush0966', href: personalInfo.socialLinks.github },
+    { icon: Linkedin, label: 'Press Kit', value: 'LinkedIn Profile', href: personalInfo.socialLinks.linkedin },
+  ];
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2,
-        delayChildren: 0.3,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        type: 'spring',
-        stiffness: 100,
-        damping: 12,
-      },
-    },
-  };
-
-  const glowVariants = {
-    initial: { opacity: 0.5 },
-    animate: {
-      opacity: [0.5, 0.8, 0.5],
-      scale: [1, 1.2, 1],
-      transition: {
-        duration: 3,
-        repeat: Infinity,
-        ease: 'easeInOut',
-      },
-    },
+  const inputStyle = {
+    background: 'var(--input-bg)',
+    borderColor: 'var(--card-border)',
+    color: 'var(--ink)',
   };
 
   return (
-    <div id="contact" className="min-h-screen bg-gradient-to-tr from-gray-900 via-gray-900 to-gray-800 text-white py-20 px-4 relative overflow-hidden">
-      <motion.div
-        className="absolute w-96 sm:w-[600px] h-96 sm:h-[600px] -top-48 sm:-top-64 -right-48 sm:-right-64 bg-emerald-500/20 rounded-full blur-3xl"
-        variants={glowVariants}
-        initial="initial"
-        animate="animate"
+    <motion.section
+      id="contact"
+      className="scene vignette min-h-screen flex flex-col justify-center py-28 px-5 sm:px-8 lg:px-14"
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.12 }}
+      variants={containerVariants}
+    >
+      {/* Atmosphere */}
+      <div className="scene-sky" style={{ opacity: 0.45 }} />
+      <div
+        className="orb orb-drift w-[34rem] h-[34rem] -top-48 -right-48"
+        style={{ background: 'var(--glow-a)' }}
+        aria-hidden="true"
       />
-      <motion.div
-        className="absolute w-96 sm:w-[600px] h-96 sm:h-[600px] -bottom-48 sm:-bottom-64 -left-48 sm:-left-64 bg-emerald-500/20 rounded-full blur-3xl"
-        variants={glowVariants}
-        initial="initial"
-        animate="animate"
+      <div
+        className="orb orb-drift-slow w-[30rem] h-[30rem] -bottom-44 -left-44"
+        style={{ background: 'var(--glow-b)' }}
+        aria-hidden="true"
       />
+      <div className="film-grain" aria-hidden="true" />
 
-      <motion.div 
-        className="max-w-6xl mx-auto relative z-10" // Changed from max-w-5xl to max-w-6xl
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: '-100px' }}
-      >
-        <motion.div 
-          className="text-center mb-16 space-y-4"
-          variants={itemVariants}
-        >
-          <SectionHeader title="Contact Me" />
-          <p className="text-gray-400 italic max-w-2xl mx-auto">
-            ~ Crafting digital solutions that inspire, delight, and push the boundaries ~
-          </p>
-        </motion.div>
+      <div className="max-w-screen-xl mx-auto w-full relative z-10">
+        <SectionHeader
+          scene="Scene 06 — The Final Scene"
+          title="Let's Create Together"
+          tagline="The credits haven't rolled yet — your project could be the next scene."
+        />
 
-        <motion.div 
-          className="relative bg-gradient-to-br from-gray-800/50 to-gray-900/50 rounded-2xl backdrop-blur-xl border border-gray-700/50 shadow-2xl"
-          variants={itemVariants}
-        >
-          <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-purple-500/5 rounded-2xl" />
-          <div className="relative p-12 md:p-16"> {/* Increased padding */}
-            <div className="grid md:grid-cols-3 gap-16"> {/* Increased gap */}
-              <div className="space-y-8 md:col-span-1">
-                {[
-                  { icon: Mail, text: "aayushx699@gmail.com", label: "Email" },
-                  { icon: Phone, text: "", label: "Phone" },
-                  { icon: MapPin, text: "Itahari, Nepal", label: "Location" }
-                ].map((item, index) => (
-                  <motion.div
-                    key={index}
-                    variants={itemVariants}
-                    className="group"
-                  >
-                    <motion.div 
-                      className="flex items-center gap-6 p-6 rounded-xl bg-gray-800/40 hover:bg-gray-800/60 border border-gray-700/50 hover:border-emerald-500/50 transition-all duration-300"
-                      whileHover={{ scale: 1.02, transition: { type: "spring", stiffness: 300 } }}
-                    >
-                      <div className="p-2 rounded-lg bg-gray-900/60 group-hover:bg-gray-900/80 transition-all">
-                        <item.icon className="w-6 h-6 text-emerald-400 group-hover:text-emerald-300 transition-colors" />
-                      </div>
-                      <div className="overflow-hidden">
-                        <p className="text-sm text-gray-400 group-hover:text-gray-300">{item.label}</p>
-                        <p className="text-sm font-medium break-words">{item.text}</p>
-                      </div>
-                    </motion.div>
-                  </motion.div>
-                ))}
+        <div className="grid lg:grid-cols-5 gap-10 items-stretch">
+          {/* Contact channels */}
+          <motion.div variants={rise} className="lg:col-span-2 flex flex-col gap-4">
+            <div className="glass-card rounded-3xl p-8 flex-1 flex flex-col justify-between gap-8">
+              <div>
+                <span className="scene-marker mb-6">Casting Calls</span>
+                <h3 className="font-display text-3xl font-bold leading-tight" style={{ color: 'var(--ink)' }}>
+                  Have a script?
+                  <br />
+                  <span className="text-gilded italic">Let&apos;s shoot it.</span>
+                </h3>
               </div>
 
-              {/* Contact Form */}
-              <motion.form 
-                ref={formRef}
-                onSubmit={sendEmail}
-                className="space-y-8 md:col-span-2"
-                variants={itemVariants}
-              >
-                <div className="grid md:grid-cols-2 gap-8">
-                  <motion.div variants={itemVariants}>
-                    <input 
-                      type="text" 
-                      name="from_name"
-                      placeholder="Your Name"
-                      className="w-full p-4 bg-gray-900/60 rounded-xl border border-gray-700/50 focus:border-emerald-500/50 outline-none transition-all placeholder-gray-500"
-                      required
-                    />
-                  </motion.div>
-                  
-                  <motion.div variants={itemVariants}>
-                    <input 
-                      type="email" 
-                      name="from_email"
-                      placeholder="Your Email"
-                      className="w-full p-4 bg-gray-900/60 rounded-xl border border-gray-700/50 focus:border-emerald-500/50 outline-none transition-all placeholder-gray-500"
-                      required
-                    />
-                  </motion.div>
-                </div>
-                
-                <motion.div variants={itemVariants}>
-                  <textarea 
-                    name="message"
-                    rows={6}
-                    placeholder="Your Message"
-                    className="w-full p-4 bg-gray-900/60 rounded-xl border border-gray-700/50 focus:border-emerald-500/50 outline-none transition-all placeholder-gray-500 resize-none"
-                    required
-                  />
-                </motion.div>
-
-                <motion.button
-                  type="submit"
-                  className="w-full p-4 bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-xl hover:from-emerald-400 hover:to-emerald-500 transition-all duration-300 flex items-center justify-center gap-2 group shadow-lg shadow-emerald-500/20"
-                  whileHover={{ scale: 1.01 }}
-                  whileTap={{ scale: 0.99 }}
-                >
-                  <span>Send Message</span>
-                  <Send className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </motion.button>
-              </motion.form>
+              <ul className="space-y-3">
+                {channels.map(({ icon: Icon, label, value, href }) => {
+                  const Row = (
+                    <motion.div
+                      className="flex items-center gap-4 rounded-2xl px-5 py-4 border transition-colors duration-300"
+                      style={{ borderColor: 'var(--card-border)', background: 'var(--card)' }}
+                      whileHover={{ x: 8, borderColor: 'var(--accent)' }}
+                    >
+                      <span
+                        className="p-2.5 rounded-xl flex-shrink-0"
+                        style={{
+                          background: 'linear-gradient(120deg, var(--accent), var(--accent-2))',
+                          color: '#fff',
+                        }}
+                      >
+                        <Icon className="w-4 h-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-grotesk text-[0.65rem] uppercase tracking-[0.25em]" style={{ color: 'var(--ink-faint)' }}>
+                          {label}
+                        </span>
+                        <span className="block font-grotesk text-sm font-medium truncate" style={{ color: 'var(--ink)' }}>
+                          {value}
+                        </span>
+                      </span>
+                    </motion.div>
+                  );
+                  return (
+                    <li key={label}>
+                      {href ? (
+                        <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">
+                          {Row}
+                        </a>
+                      ) : (
+                        Row
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
-          </div>
-        </motion.div>
-        <AnimatePresence>
-          {alert && (
-            <motion.div
-              className={`fixed bottom-5 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-lg shadow-lg ${
-                alert.type === "success" ? "bg-emerald-600" : "bg-red-600"
-              } flex items-center gap-2 text-white`}
-              variants={alertVariants}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
+          </motion.div>
+
+          {/* Form */}
+          <motion.form
+            ref={formRef}
+            onSubmit={sendEmail}
+            variants={rise}
+            className="lg:col-span-3 glass-card rounded-3xl p-8 md:p-10 flex flex-col gap-6"
+          >
+            <div className="flex items-center gap-3 mb-2">
+              <Clapperboard className="w-5 h-5" style={{ color: 'var(--accent)' }} />
+              <p className="font-grotesk text-xs uppercase tracking-[0.35em]" style={{ color: 'var(--ink-faint)' }}>
+                Scene Brief — Take 1
+              </p>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-6">
+              <input
+                type="text"
+                name="from_name"
+                placeholder="Your Name"
+                required
+                className="w-full px-5 py-4 rounded-2xl border font-grotesk outline-none transition-all duration-300 focus:scale-[1.01]"
+                style={inputStyle}
+                onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
+                onBlur={(e) => (e.target.style.borderColor = 'var(--card-border)')}
+              />
+              <input
+                type="email"
+                name="from_email"
+                placeholder="Your Email"
+                required
+                className="w-full px-5 py-4 rounded-2xl border font-grotesk outline-none transition-all duration-300 focus:scale-[1.01]"
+                style={inputStyle}
+                onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
+                onBlur={(e) => (e.target.style.borderColor = 'var(--card-border)')}
+              />
+            </div>
+
+            <textarea
+              name="message"
+              rows={7}
+              placeholder="Pitch me your scene — what are we building?"
+              required
+              className="w-full px-5 py-4 rounded-2xl border font-grotesk outline-none transition-all duration-300 resize-none focus:scale-[1.005]"
+              style={inputStyle}
+              onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
+              onBlur={(e) => (e.target.style.borderColor = 'var(--card-border)')}
+            />
+
+            <motion.button
+              type="submit"
+              className="w-full py-4 rounded-2xl font-grotesk font-semibold text-base flex items-center justify-center gap-3"
+              style={{
+                background: 'linear-gradient(100deg, var(--accent), var(--accent-2))',
+                color: '#fff',
+                boxShadow: '0 18px 40px -16px var(--shadow-color)',
+              }}
+              whileHover={{ scale: 1.015, y: -2 }}
+              whileTap={{ scale: 0.97 }}
             >
-              {alert.type === "success" ? (
-                <CheckCircle className="w-5 h-5" />
-              ) : (
-                <XCircle className="w-5 h-5" />
-              )}
-              <span>{alert.message}</span>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
-    </div>
+              Roll Camera — Send Message
+              <Send className="w-4 h-4" />
+            </motion.button>
+          </motion.form>
+        </div>
+      </div>
+
+      {/* Toast */}
+      <AnimatePresence>
+        {alert && (
+          <motion.div
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-6 py-3.5 rounded-2xl font-grotesk text-sm font-medium"
+            style={{
+              background: alert.type === 'success' ? 'linear-gradient(100deg, #059669, #0d9488)' : 'linear-gradient(100deg, #dc2626, #b91c1c)',
+              color: '#fff',
+              boxShadow: '0 20px 50px -16px rgba(0,0,0,0.5)',
+            }}
+            variants={alertVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+          >
+            {alert.type === 'success' ? (
+              <CheckCircle className="w-5 h-5" />
+            ) : (
+              <XCircle className="w-5 h-5" />
+            )}
+            {alert.message}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.section>
   );
 };
 

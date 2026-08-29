@@ -1,40 +1,62 @@
-import { motion } from "framer-motion";
-import { Stars } from "lucide-react";
+import { motion } from 'framer-motion';
 
-const SectionHeader = ({ title }) => {
-    
-    const headerVariants = {
-        hidden: { opacity: 0, scale: 0.8 },
-        visible: {
-            opacity: 1,
-            scale: 1,
-            transition: { duration: 0.8, ease: "easeInOut" }
-        }
-    };
+/**
+ * Cinematic chapter header — a film-slate style scene marker with a
+ * display-serif title that draws in as the scene scrolls into view.
+ */
+const SectionHeader = ({ title, scene, tagline }) => {
+  const lineVariants = {
+    hidden: { scaleX: 0, opacity: 0 },
+    visible: {
+      scaleX: 1,
+      opacity: 1,
+      transition: { duration: 1.1, ease: [0.22, 1, 0.36, 1] },
+    },
+  };
 
-    return (
-    <motion.div 
-        className="flex h-20 flex-col sm:flex-row justify-center items-center gap-3 sm:gap-6 mb-8 sm:mb-12 px-4"
-        variants={headerVariants}
+  const titleVariants = {
+    hidden: { opacity: 0, y: 34, filter: 'blur(8px)' },
+    visible: {
+      opacity: 1,
+      y: 0,
+      filter: 'blur(0px)',
+      transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.15 },
+    },
+  };
+
+  return (
+    <motion.div
+      className="flex flex-col items-center gap-5 mb-14 sm:mb-16 px-4 text-center"
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.6 }}
     >
-        <motion.div
-            className="relative w-10 h-10 sm:w-12 sm:h-12 flex justify-center items-center bg-blue-400/10 rounded-full shadow-lg"
-            whileHover={{ rotate: [0, 360], scale: 1.2 }}
-            transition={{ duration: 1, repeat: Infinity, repeatType: "reverse" }}
+      {scene && (
+        <motion.span className="scene-marker" variants={titleVariants}>
+          {scene}
+        </motion.span>
+      )}
+
+      <motion.h2
+        variants={titleVariants}
+        className="font-display font-extrabold leading-none tracking-tight text-[clamp(2.4rem,6vw,4.6rem)]"
+      >
+        <span className="text-gilded italic">{title}</span>
+      </motion.h2>
+
+      {tagline && (
+        <motion.p
+          variants={titleVariants}
+          className="font-grotesk text-sm sm:text-base max-w-xl"
+          style={{ color: 'var(--ink-soft)' }}
         >
-            <Stars className="w-8 h-8 sm:w-10 sm:h-10 text-blue-400" />
-        </motion.div>
-        <h2 className="text-3xl h-full sm:text-4xl md:text-5xl lg:text-6xl font-bold text-center bg-gradient-to-r from-blue-400 via-emerald-500 to-blue-500 bg-clip-text text-transparent animate-pulse">
-            {title}
-        </h2>
-        <motion.div
-            className="relative w-10 h-10 sm:w-12 sm:h-12 flex justify-center items-center bg-emerald-400/10 rounded-full shadow-lg"
-            whileHover={{ rotate: [0, 360], scale: 1.2 }}
-            transition={{ duration: 1, repeat: Infinity, repeatType: "reverse" }}
-        >
-            <Stars className="w-8 h-8 sm:w-10 sm:h-10 text-emerald-400" />
-        </motion.div>
+          {tagline}
+        </motion.p>
+      )}
+
+      <motion.div className="draw-line w-56 sm:w-80" variants={lineVariants} />
     </motion.div>
-)};
+  );
+};
 
 export default SectionHeader;

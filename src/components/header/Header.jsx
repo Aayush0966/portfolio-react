@@ -1,103 +1,190 @@
-import React, { useState, useEffect } from 'react';
-import { Menu, X } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Menu, X, Sun, Moon, Clapperboard } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
+
+const navItems = [
+  { label: 'Opening', id: 'home' },
+  { label: 'Story', id: 'about' },
+  { label: 'Arsenal', id: 'arsenal' },
+  { label: 'Reel', id: 'portfolio' },
+  { label: 'Laurels', id: 'certificates' },
+  { label: 'Finale', id: 'contact' },
+];
 
 function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [hasScrolled, setHasScrolled] = useState(false);
-
-  const navItems = ['Home', 'About', 'Portfolio', 'Contact'];
+  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 50) {
-        setHasScrolled(true);
-      } else {
-        setHasScrolled(false);
-      }
-    };
-
+    const handleScroll = () => setHasScrolled(window.scrollY > 40);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const handleSmoothScroll = (id) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
+    setIsMenuOpen(false);
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <header
-      className={`fixed w-full z-50 transition-all duration-300 `}
+    <motion.header
+      className="fixed w-full z-50"
+      initial={{ y: -90, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ delay: 1.7, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
     >
-        <div className={`flex p-6 justify-between items-center ${hasScrolled ? 'bg-gray-900/90 backdrop-blur-md shadow-lg' : 'bg-transparent'}
-`}>
-          {/* Logo/Brand */}
-          <div className="flex-shrink-0 flex items-center">
-            <a href='#home' className="font-poppins p-2 uppercase text-5xl font-bold bg-gradient-to-r from-green-500 to-teal-500 bg-clip-text text-transparent hover:from-green-600 hover:to-teal-600 transition-all duration-300">
-              Aayush
-            </a>
-          </div>
+      <div
+        className="flex items-center justify-between px-5 sm:px-8 py-4 transition-all duration-500"
+        style={{
+          background: hasScrolled ? 'var(--nav-bg)' : 'transparent',
+          backdropFilter: hasScrolled ? 'blur(16px)' : 'none',
+          WebkitBackdropFilter: hasScrolled ? 'blur(16px)' : 'none',
+          borderBottom: hasScrolled ? '1px solid var(--nav-border)' : '1px solid transparent',
+          boxShadow: hasScrolled ? '0 12px 40px -20px var(--shadow-color)' : 'none',
+        }}
+      >
+        {/* Brand */}
+        <button
+          onClick={() => handleSmoothScroll('home')}
+          className="flex items-center gap-3 group"
+          aria-label="Back to opening scene"
+        >
+          <motion.span
+            className="p-2 rounded-xl"
+            style={{
+              background: 'linear-gradient(120deg, var(--accent), var(--accent-2))',
+              color: '#fff',
+            }}
+            whileHover={{ rotate: [0, -12, 12, 0], scale: 1.1 }}
+            transition={{ duration: 0.5 }}
+          >
+            <Clapperboard className="w-5 h-5" />
+          </motion.span>
+          <span className="font-display text-2xl font-bold tracking-tight">
+            <span className="text-gilded italic">Aayush</span>
+            <span className="hidden sm:inline font-grotesk text-[0.55rem] uppercase tracking-[0.35em] ml-2 align-middle" style={{ color: 'var(--ink-faint)' }}>
+              Studios
+            </span>
+          </span>
+        </button>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:block">
-            <ul className="flex space-x-8">
-              {navItems.map((item) => (
-                <li key={item} className="relative">
-                  <a
-                    href={`#${item.toLowerCase()}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleSmoothScroll(item.toLowerCase());
-                    }}
-                    className="px-3 py-2 font-poppins text-gray-400 text-xl rounded-md transition-all duration-300 relative group flex items-center gap-2 hover:text-green-400"
+        {/* Desktop nav */}
+        <nav className="hidden lg:block">
+          <ul className="flex items-center gap-7">
+            {navItems.map(({ label, id }) => (
+              <li key={id}>
+                <button
+                  onClick={() => handleSmoothScroll(id)}
+                  className="sweep-underline font-grotesk text-sm tracking-wide transition-colors duration-300"
+                  style={{ color: 'var(--ink-soft)' }}
+                  onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--accent)')}
+                  onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--ink-soft)')}
+                >
+                  {label}
+                </button>
+              </li>
+            ))}
+
+            {/* Theme toggle — Day Shoot / Night Shoot */}
+            <li>
+              <motion.button
+                onClick={toggleTheme}
+                aria-label={theme === 'dark' ? 'Switch to Day Shoot (light mode)' : 'Switch to Night Shoot (dark mode)'}
+                className="flex items-center gap-2 pl-3 pr-2 py-1.5 rounded-full border font-grotesk text-[0.65rem] uppercase tracking-[0.25em]"
+                style={{
+                  borderColor: 'var(--card-border)',
+                  background: 'var(--card)',
+                  color: 'var(--ink-soft)',
+                }}
+                whileHover={{ scale: 1.06, borderColor: 'var(--accent)' }}
+                whileTap={{ scale: 0.94 }}
+              >
+                {theme === 'dark' ? 'Night Shoot' : 'Day Shoot'}
+                <motion.span
+                  key={theme}
+                  className="p-1.5 rounded-full"
+                  style={{
+                    background: 'linear-gradient(120deg, var(--accent), var(--accent-2))',
+                    color: '#fff',
+                  }}
+                  initial={{ rotate: -120, scale: 0.5 }}
+                  animate={{ rotate: 0, scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 16 }}
+                >
+                  {theme === 'dark' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+                </motion.span>
+              </motion.button>
+            </li>
+          </ul>
+        </nav>
+
+        {/* Mobile controls */}
+        <div className="flex items-center gap-3 lg:hidden">
+          <motion.button
+            onClick={toggleTheme}
+            aria-label="Toggle day / night mode"
+            className="p-2.5 rounded-full border"
+            style={{ borderColor: 'var(--card-border)', background: 'var(--card)', color: 'var(--accent)' }}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+          >
+            {theme === 'dark' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+          </motion.button>
+          <button
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-label="Toggle menu"
+            className="p-2.5 rounded-full border"
+            style={{ borderColor: 'var(--card-border)', background: 'var(--card)', color: 'var(--ink)' }}
+          >
+            {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile menu */}
+      <AnimatePresence>
+        {isMenuOpen && (
+          <motion.nav
+            initial={{ opacity: 0, y: -14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -14 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:hidden mx-4 mt-2 rounded-2xl overflow-hidden"
+            style={{
+              background: 'var(--nav-bg)',
+              backdropFilter: 'blur(18px)',
+              WebkitBackdropFilter: 'blur(18px)',
+              border: '1px solid var(--nav-border)',
+              boxShadow: '0 24px 60px -20px var(--shadow-color)',
+            }}
+          >
+            <ul className="py-3">
+              {navItems.map(({ label, id }, i) => (
+                <motion.li
+                  key={id}
+                  initial={{ opacity: 0, x: -18 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.06 }}
+                >
+                  <button
+                    onClick={() => handleSmoothScroll(id)}
+                    className="w-full text-left px-6 py-3.5 font-grotesk text-base flex items-center justify-between group"
+                    style={{ color: 'var(--ink)' }}
                   >
-                    {item}
-                    <span className="absolute left-0 -bottom-1 h-0.5 bg-green-500 transition-all duration-300 transform origin-left group-hover:w-full w-0" />
-                  </a>
-                </li>
+                    {label}
+                    <span className="font-grotesk text-[0.6rem] uppercase tracking-[0.3em]" style={{ color: 'var(--ink-faint)' }}>
+                      0{i + 1}
+                    </span>
+                  </button>
+                </motion.li>
               ))}
             </ul>
-          </nav>
-
-          {/* Mobile menu button */}
-          <div className="md:hidden">
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="inline-flex items-center justify-center p-2 rounded-md text-gray-200 hover:text-green-400 hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-green-500 transition-all duration-200"
-            >
-              {isMenuOpen ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
-            </button>
-          </div>
-        </div>
-      <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
-      
-
-        {/* Mobile Navigation */}
-        { isMenuOpen && <div
-          className={`md:hidden transition-all duration-300 ease-in-out ${
-            isMenuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4 pointer-events-none'
-          }`}
-        >
-          <div className="px-2 pt-2 pb-3 space-y-1 mt-2 bg-gray-800/90 backdrop-blur-md rounded-lg shadow-lg">
-            {navItems.map((item) => (
-              <a
-                key={item}
-                href={`#${item.toLowerCase()}`}
-                onClick={() => {
-                  setIsMenuOpen(false);
-                  handleSmoothScroll(item.toLowerCase());
-                }}
-                className="block px-4 py-3 rounded-md text-base font-medium transition-all duration-200 relative overflow-hidden"
-              >
-                {item}
-              </a>
-            ))}
-          </div>
-        </div>}
-      </div>
-    </header>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </motion.header>
   );
 }
 

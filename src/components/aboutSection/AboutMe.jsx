@@ -1,188 +1,212 @@
-import React from 'react';
-import { motion, useAnimation } from 'framer-motion';
-import { useInView } from 'react-intersection-observer';
-import { Sparkles, Stars, Code, Terminal, Rocket, Briefcase, Book, Gamepad, Camera, Music, Globe, CodeIcon } from 'lucide-react'; // Import relevant icons for hobbies
-import SectionHeader from "../common/SectionHeader";
+
+import { motion } from 'framer-motion';
+import {
+  Code,
+  Terminal,
+  Rocket,
+  Briefcase,
+  Book,
+  Gamepad2,
+  Music,
+  Globe,
+  Code2,
+  Quote,
+} from 'lucide-react';
+import SectionHeader from '../common/SectionHeader';
+import portfolioData from '../../../userData';
+
+const { personalInfo, hobbies } = portfolioData;
+
+const hobbyIcons = {
+  Programming: Code2,
+  Reading: Book,
+  Gaming: Gamepad2,
+  Traveling: Globe,
+  Music: Music,
+};
+
+const storyBeats = [
+  {
+    icon: Code,
+    title: 'The Craft',
+    text: 'React, Next.js, Node.js, JavaScript, Tailwind CSS, and Prisma ORM — always exploring more.',
+  },
+  {
+    icon: Terminal,
+    title: 'Stack Focus',
+    text: 'Next.js — building full-stack apps with a creative twist.',
+  },
+  {
+    icon: Rocket,
+    title: 'The Mission',
+    text: 'Master full-stack development and create apps that stand out, functionally and visually.',
+  },
+  {
+    icon: Briefcase,
+    title: 'Current Reel',
+    text: 'Deep in the Next.js framework, crafting dynamic and scalable applications.',
+  },
+];
+
+const container = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } },
+};
+
+const rise = {
+  hidden: { opacity: 0, y: 40, filter: 'blur(5px)' },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
+  },
+};
 
 const AboutMe = () => {
-  const controls = useAnimation();
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 });
-
-  React.useEffect(() => {
-    if (inView) {
-      controls.start('visible');
-    }
-  }, [controls, inView]);
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2,
-        delayChildren: 0.3,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        type: 'spring',
-        stiffness: 100,
-      },
-    },
-  };
-
-  const glowVariants = {
-    initial: { opacity: 0.5 },
-    animate: {
-      opacity: [0.5, 0.8, 0.5],
-      scale: [1, 1.2, 1],
-      transition: {
-        duration: 3,
-        repeat: Infinity,
-        ease: 'easeInOut',
-      },
-    },
-  };
-
-
   return (
-    <motion.div
-      id='about'
-      ref={ref}
-      className="min-h-screen bg-gradient-to-tr from-gray-900 via-gray-900 to-gray-800 flex items-center p-4 sm:p-6 md:p-8 lg:p-12 relative overflow-hidden"
+    <motion.section
+      id="about"
+      className="scene vignette min-h-screen flex flex-col justify-center py-28 px-5 sm:px-8 lg:px-14"
       initial="hidden"
-      animate={controls}
-      variants={containerVariants}
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.15 }}
+      variants={container}
     >
-      <motion.div
-        className="absolute w-96 sm:w-[600px] h-96 sm:h-[600px] -top-48 sm:-top-64 -right-48 sm:-right-64 bg-emerald-500/20 rounded-full blur-3xl"
-        variants={glowVariants}
-        initial="initial"
-        animate="animate"
+      {/* Atmosphere */}
+      <div className="scene-sky" style={{ opacity: 0.55 }} />
+      <div
+        className="orb orb-drift w-[32rem] h-[32rem] -top-40 -right-40"
+        style={{ background: 'var(--glow-a)' }}
+        aria-hidden="true"
       />
-      <motion.div
-        className="absolute w-96 sm:w-[600px] h-96 sm:h-[600px] -bottom-48 sm:-bottom-64 -left-48 sm:-left-64 bg-emerald-500/20 rounded-full blur-3xl"
-        variants={glowVariants}
-        initial="initial"
-        animate="animate"
+      <div
+        className="orb orb-drift-slow w-[28rem] h-[28rem] -bottom-40 -left-40"
+        style={{ background: 'var(--glow-b)' }}
+        aria-hidden="true"
       />
+      <div className="film-grain" aria-hidden="true" />
 
-      <div className="max-w-screen-2xl mx-auto relative z-10">
-        <motion.div variants={itemVariants} className="text-center mb-16">
-        <SectionHeader title="About me" />
-        </motion.div>
+      <div className="max-w-screen-xl mx-auto w-full relative z-10">
+        <SectionHeader
+          scene="Scene 02 — The Story"
+          title="About Me"
+          tagline="Every great film has a protagonist. This one happens to write code."
+        />
 
-        <motion.div
-          className="flex flex-col md:flex-row gap-8 justify-center"
-          variants={itemVariants}
-        >
-          {/* Left Column */}
+        <div className="grid lg:grid-cols-5 gap-10 items-start">
+          {/* Narrative card — spans 3 */}
           <motion.div
-            variants={itemVariants}
-            className="relative backdrop-blur-sm bg-gray-900/40 rounded-2xl p-8 md:p-12 shadow-2xl border border-gray-800 max-w-4xl mx-auto"
+            variants={rise}
+            className="lg:col-span-3 glass-card rounded-3xl p-8 md:p-12 relative overflow-hidden"
           >
+            {/* Giant quote mark backdrop */}
+            <Quote
+              className="absolute -top-4 -left-2 w-32 h-32 opacity-[0.06] rotate-180"
+              style={{ color: 'var(--ink)' }}
+              aria-hidden="true"
+            />
+
+            <motion.p
+              variants={rise}
+              className="font-display text-xl md:text-2xl leading-relaxed relative z-10"
+              style={{ color: 'var(--ink)' }}
+            >
+              {personalInfo.bio}
+            </motion.p>
+
+            <div className="grid sm:grid-cols-2 gap-6 mt-10 relative z-10">
+              {storyBeats.map(({ icon: Icon, title, text }) => (
+                <motion.div
+                  key={title}
+                  variants={rise}
+                  className="group rounded-2xl p-5 border transition-colors duration-300"
+                  style={{ borderColor: 'var(--card-border)', background: 'var(--card)' }}
+                  whileHover={{ y: -6 }}
+                  transition={{ type: 'spring', stiffness: 280, damping: 20 }}
+                >
+                  <div className="flex items-center gap-3 mb-3">
+                    <span
+                      className="p-2 rounded-xl"
+                      style={{
+                        background: 'linear-gradient(120deg, var(--accent), var(--accent-2))',
+                        color: '#fff',
+                      }}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </span>
+                    <h3 className="font-grotesk font-semibold tracking-wide" style={{ color: 'var(--ink)' }}>
+                      {title}
+                    </h3>
+                  </div>
+                  <p className="text-sm leading-relaxed" style={{ color: 'var(--ink-soft)' }}>
+                    {text}
+                  </p>
+                </motion.div>
+              ))}
+            </div>
+
             <motion.div
-              className="absolute -top-6 right-8"
-              animate={{ rotate: 360, scale: [1, 1.2, 1] }}
-              transition={{
-                duration: 8,
-                repeat: Infinity,
-                ease: 'linear',
+              variants={rise}
+              className="mt-10 flex items-center gap-4 rounded-2xl px-6 py-5 border-l-4"
+              style={{
+                borderColor: 'var(--accent)',
+                background: 'var(--card)',
               }}
             >
-              <div className="p-3 bg-gradient-to-br from-blue-500 to-emerald-500 rounded-full">
-                <Sparkles className="w-6 h-6 text-white" />
-              </div>
+              <span className="font-display italic text-lg" style={{ color: 'var(--ink-soft)' }}>
+                &ldquo;Crafting digital solutions that inspire, delight, and push the boundaries.&rdquo;
+              </span>
             </motion.div>
-
-            <div className="space-y-8">
-              <motion.p variants={itemVariants} className="text-xl text-gray-300 leading-relaxed">
-                Hey there! I’m Aayush, a creative developer currently diving deep into web development. 
-                My journey in tech is fueled by curiosity and a passion for building things that not only work but also look amazing. 
-                I’m all about creating digital experiences that blend 
-                aesthetic beauty with technical excellence.
-              </motion.p>
-
-              <motion.div className="flex flex-col gap-6">
-                <motion.div className="flex items-center gap-4">
-                  <Code className="w-8 h-8 text-emerald-400" />
-                  <p className="text-gray-400 leading-relaxed">
-                    <strong>Technologies:</strong> React, Next.js, Node.js, JavaScript, Tailwind CSS, and Prisma ORM. Always exploring more!
-                  </p>
-                </motion.div>
-
-                <motion.div className="flex items-center gap-4">
-                  <Terminal className="w-8 h-8 text-blue-400" />
-                  <p className="text-gray-400 leading-relaxed">
-                    <strong>Stack Focus:</strong> Next.js, building full-stack apps with a creative twist.
-                  </p>
-                </motion.div>
-
-                <motion.div className="flex items-center gap-4">
-                  <Rocket className="w-8 h-8 text-red-400" />
-                  <p className="text-gray-400 leading-relaxed">
-                    <strong>Goal:</strong> To master full-stack development and create apps that stand out, both functionally and visually.
-                  </p>
-                </motion.div>
-
-                <motion.div className="flex items-center gap-4">
-                  <Briefcase className="w-8 h-8 text-indigo-400" />
-                  <p className="text-gray-400 leading-relaxed">
-                  <strong>Current Learning Path:</strong> Mastering the Next.js framework to build dynamic and scalable applications.
-                  </p>
-                </motion.div>
-              </motion.div>
-
-              <motion.div
-                variants={itemVariants}
-                className="flex items-center gap-4 text-gray-400 bg-gray-800/50 p-4 rounded-xl border border-gray-800/50"
-              >
-                <Sparkles className="w-5 h-5 text-emerald-400" />
-                <span className="text-sm italic">
-                  "Crafting digital solutions that inspire, delight, and push the boundaries."
-                </span>
-              </motion.div>
-            </div>
           </motion.div>
 
-{/* Right Column with Hobbies */}
-        <motion.div
-          variants={itemVariants}
-          className="relative p-8 md:p-12 max-w-4xl mx-auto"
-        >
-          <h3 className="text-3xl font-bold font-poppins  text-gray-300 mb-4 text-center">Hobbies</h3>
-          <motion.ul 
-            className="space-y-4 border border-gray-800 rounded-lg p-6 bg-gray-900/40 shadow-md"
-            variants={containerVariants} // Apply the container animation for the list
-          >
-            {[
-              { hobby: "Programming", icon: <CodeIcon className="w-6 h-6 text-indigo-400" /> },
-              { hobby: "Reading", icon: <Book className="w-6 h-6 text-emerald-400" /> },
-              { hobby: "Gaming", icon: <Gamepad className="w-6 h-6 text-blue-400" /> },
-              { hobby: "Traveling", icon: <Globe className="w-6 h-6 text-red-400" /> },
-              { hobby: "Music", icon: <Music className="w-6 h-6 text-pink-400" /> },
-            ].map(({ hobby, icon }, index) => (
-              <motion.li
-                key={hobby}
-                variants={itemVariants} // Use itemVariants for individual animation
-                className="flex items-center gap-3 p-4 hover:bg-gray-800/30 transition duration-300 rounded-lg"
-              >
-                {icon}
-                <span className="text-lg text-gray-300">{hobby}</span>
-              </motion.li>
-            ))}
-          </motion.ul>
-        </motion.div>
+          {/* Intermission card — hobbies as a "cast & crew" list */}
+          <motion.div variants={rise} className="lg:col-span-2 glass-card rounded-3xl p-8 md:p-10">
+            <p className="scene-marker justify-center mb-6 w-full">Intermission</p>
+            <h3
+              className="font-display text-3xl font-bold text-center mb-2"
+              style={{ color: 'var(--ink)' }}
+            >
+              Off-Screen Life
+            </h3>
+            <p className="font-grotesk text-sm text-center mb-8" style={{ color: 'var(--ink-faint)' }}>
+              What plays when the camera stops rolling
+            </p>
 
-        </motion.div>
+            <ul className="space-y-3">
+              {hobbies.map((hobby, i) => {
+                const Icon = hobbyIcons[hobby] || Code2;
+                return (
+                  <motion.li
+                    key={hobby}
+                    variants={rise}
+                    className="group flex items-center gap-4 rounded-2xl px-5 py-4 border transition-all duration-300"
+                    style={{ borderColor: 'var(--card-border)', background: 'var(--card)' }}
+                    whileHover={{ x: 8, borderColor: 'var(--accent)' }}
+                  >
+                    <span
+                      className="p-2 rounded-full transition-transform duration-300 group-hover:rotate-12"
+                      style={{ background: 'var(--card)', color: 'var(--accent)' }}
+                    >
+                      <Icon className="w-5 h-5" />
+                    </span>
+                    <span className="font-grotesk font-medium" style={{ color: 'var(--ink)' }}>
+                      {hobby}
+                    </span>
+                    <span
+                      className="ml-auto font-grotesk text-xs uppercase tracking-[0.25em]"
+                      style={{ color: 'var(--ink-faint)' }}
+                    >
+                      0{i + 1}
+                    </span>
+                  </motion.li>
+                );
+              })}
+            </ul>
+          </motion.div>
+        </div>
       </div>
-    </motion.div>
+    </motion.section>
   );
 };
 

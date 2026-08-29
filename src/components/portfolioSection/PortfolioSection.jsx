@@ -1,143 +1,148 @@
-import React, { useRef, useState } from 'react';
-import { motion, useInView } from 'framer-motion';
-import { Filter } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { motion, useInView, AnimatePresence } from 'framer-motion';
+import { ChevronRight } from 'lucide-react';
 import ProjectCard from './ProjectCard';
-import SectionHeader from "../common/SectionHeader";
+import SectionHeader from '../common/SectionHeader';
 import portfolioData from '../../../userData';
+
 const PortfolioSection = () => {
-    const sectionRef = useRef(null);
-    const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
-    const [selectedCategory, setSelectedCategory] = useState('All');
+  const sectionRef = useRef(null);
+  const railRef = useRef(null);
+  const isInView = useInView(sectionRef, { once: true, amount: 0.1 });
+  const [selectedCategory, setSelectedCategory] = useState('All');
 
-    const projects = portfolioData.projects;
+  const projects = portfolioData.projects;
+  const categories = ['All', ...new Set(projects.map((p) => p.category))];
+  const filteredProjects = projects.filter(
+    (p) => selectedCategory === 'All' || p.category === selectedCategory
+  );
 
-    const categories = ['All', ...new Set(projects.map(project => project.category))];
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1, transition: { staggerChildren: 0.12 } },
+  };
 
-    const filteredProjects = projects
-        .filter(project => selectedCategory === 'All' || project.category === selectedCategory);
+  const itemVariants = {
+    hidden: { opacity: 0, y: 34 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
+    },
+  };
 
-        const glowVariants = {
-            initial: { opacity: 0.5 },
-            animate: {
-              opacity: [0.5, 0.8, 0.5],
-              scale: [1, 1.2, 1],
-              transition: {
-                duration: 3,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              },
-            },
-          };
+  const scrollRail = (dir) => {
+    railRef.current?.scrollBy({ left: dir * 440, behavior: 'smooth' });
+  };
 
-    const containerVariants = {
-        hidden: { opacity: 0 },
-        visible: {
-            opacity: 1,
-            transition: { 
-                staggerChildren: 0.2,
-                duration: 0.5
-            }
-        }
-    };
+  return (
+    <motion.section
+      id="portfolio"
+      ref={sectionRef}
+      className="scene vignette min-h-screen flex flex-col justify-center py-28 relative"
+      variants={containerVariants}
+      initial="hidden"
+      animate={isInView ? 'visible' : 'hidden'}
+    >
+      {/* Atmosphere */}
+      <div className="scene-sky" style={{ opacity: 0.35 }} />
+      <div
+        className="orb orb-drift w-[34rem] h-[34rem] -top-48 -right-48"
+        style={{ background: 'var(--glow-b)' }}
+        aria-hidden="true"
+      />
+      <div
+        className="orb orb-drift-slow w-[30rem] h-[30rem] -bottom-48 -left-40"
+        style={{ background: 'var(--glow-a)' }}
+        aria-hidden="true"
+      />
+      <div className="film-grain" aria-hidden="true" />
 
-    const itemVariants = {
-        hidden: { opacity: 0, y: 20 },
-        visible: { 
-            opacity: 1, 
-            y: 0,
-            transition: {
-                duration: 0.5
-            }
-        }
-    };
+      <div className="relative z-10">
+        <SectionHeader
+          scene="Scene 04 — The Feature Reel"
+          title="Featured Projects"
+          tagline="A festival lineup of things I've directed, shot, and shipped to production."
+        />
 
-    return (
-        <motion.section
-           id='portfolio'
-            ref={sectionRef}
-            className="min-h-screen bg-gradient-to-tr from-gray-900 via-gray-900 to-gray-800 flex flex-col justify-center items-center  py-20 px-6 relative overflow-hidden"
-            variants={containerVariants}
-            initial="hidden"
-            animate={isInView ? "visible" : "hidden"}
+        {/* Category filters — styled as genre tabs */}
+        <motion.div
+          variants={itemVariants}
+          className="flex flex-wrap justify-center gap-3 px-6 mb-12"
         >
+          {categories.map((category) => {
+            const active = selectedCategory === category;
+            return (
+              <motion.button
+                key={category}
+                onClick={() => setSelectedCategory(category)}
+                className="relative px-6 py-2.5 rounded-full font-grotesk text-sm font-medium tracking-wide border overflow-hidden"
+                style={{
+                  borderColor: active ? 'transparent' : 'var(--card-border)',
+                  color: active ? '#fff' : 'var(--ink-soft)',
+                  background: active
+                    ? 'linear-gradient(100deg, var(--accent), var(--accent-2))'
+                    : 'var(--card)',
+                }}
+                whileHover={{ scale: 1.07, y: -2 }}
+                whileTap={{ scale: 0.94 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 18 }}
+              >
+                {category}
+              </motion.button>
+            );
+          })}
+        </motion.div>
+
+        {/* The reel — horizontal scroll of movie-poster cards */}
+        <div className="relative">
+          <AnimatePresence mode="popLayout">
             <motion.div
-                className="absolute w-96 sm:w-[600px] h-96 sm:h-[600px] -top-48 -right-48 bg-emerald-500/20 rounded-full blur-3xl"
-                variants={glowVariants}
-                initial="initial"
-                animate="animate"
-            />
-            <motion.div
-                className="absolute w-96 sm:w-[600px] h-96 sm:h-[600px] -bottom-48 sm:-bottom-64 -left-48 sm:-left-64 bg-emerald-500/20 rounded-full blur-3xl"
-                variants={glowVariants}
-                initial="initial"
-                animate="animate"
-            />
-
-            {/* Section Header */}
-           <SectionHeader title="Featured Projects" />
-
-            {/* Category Filters */}
-            <motion.div 
-                className="w-full max-w-7xl mb-12 px-8"
-                variants={itemVariants}
+              key={selectedCategory}
+              ref={railRef}
+              className="flex gap-8 overflow-x-auto scrollbar-hide px-[max(1.5rem,calc(50vw_-_38rem))] pb-10 pt-4 snap-x snap-mandatory"
+              variants={containerVariants}
+              initial="hidden"
+              animate="visible"
             >
-                <div className="flex flex-wrap gap-3 items-center">
-                    <Filter className="w-5 h-5 text-gray-400" />
-                    {categories.map((category) => (
-                        <motion.button
-                            key={category}
-                            onClick={() => setSelectedCategory(category)}
-                            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                                selectedCategory === category
-                                    ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/25'
-                                    : 'bg-gray-800/50 text-gray-300 hover:bg-gray-700/50'
-                            }`}
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
-                            initial={false}
-                            animate={{ 
-                                scale: selectedCategory === category ? 1.05 : 1,
-                                backgroundColor: selectedCategory === category ? 'rgb(59, 130, 246)' : 'rgba(31, 41, 55, 0.5)'
-                            }}
-                        >
-                            {category}
-                        </motion.button>
-                    ))}
-                </div>
-            </motion.div>
-
-            {/* Projects Horizontal Scroll Container */}
-            <motion.div 
-                className="w-full overflow-x-auto scrollbar-hide"
-            >
-                <motion.div 
-                    className="flex gap-8 pl-16 pb-8 min-w-max"
-                    variants={containerVariants}
+              {filteredProjects.map((project, index) => (
+                <motion.div
+                  key={project.title}
+                  variants={itemVariants}
+                  layout
+                  className="w-[340px] sm:w-[400px] flex-shrink-0 snap-center"
                 >
-                    {/* Left Spacer */}
-                    <div className="w-8 flex-shrink-0" />
-
-                    {filteredProjects.map((project, index) => (
-                        <motion.div
-                            key={index}
-                            variants={itemVariants}
-                            className="w-[400px] flex-shrink-0"
-                        >
-                            <ProjectCard project={project} />
-                        </motion.div>
-                    ))}
-
-                    {/* Right Spacer */}
-                    <div className="w-8 flex-shrink-0" />
+                  <ProjectCard project={project} index={index} />
                 </motion.div>
+              ))}
             </motion.div>
+          </AnimatePresence>
 
-            {/* Optional: Add scroll indicators */}
-            <div className="absolute right-4 bottom-4 text-gray-400 text-sm">
-                <span>Scroll →</span>
+          {/* Rail controls */}
+          <div className="flex items-center justify-center gap-6 mt-2">
+            <span className="rail-hint">Drag or scroll the reel</span>
+            <div className="flex gap-3">
+              {[-1, 1].map((dir) => (
+                <motion.button
+                  key={dir}
+                  onClick={() => scrollRail(dir)}
+                  aria-label={dir === -1 ? 'Previous projects' : 'Next projects'}
+                  className="glass-card p-3 rounded-full"
+                  style={{ color: 'var(--ink)' }}
+                  whileHover={{ scale: 1.12, borderColor: 'var(--accent)' }}
+                  whileTap={{ scale: 0.9 }}
+                >
+                  <ChevronRight
+                    className={`w-5 h-5 ${dir === -1 ? 'rotate-180' : ''}`}
+                  />
+                </motion.button>
+              ))}
             </div>
-        </motion.section>
-    );
+          </div>
+        </div>
+      </div>
+    </motion.section>
+  );
 };
 
 export default PortfolioSection;

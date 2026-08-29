@@ -1,112 +1,118 @@
-import React from 'react';
-import { motion } from 'framer-motion';
 
-const CertificateCard = ({ certificate }) => {
+import { motion } from 'framer-motion';
+import { BadgeCheck, ArrowUpRight, Award } from 'lucide-react';
+
+const CertificateCard = ({ certificate, index = 0 }) => {
+  const laurel = String(index + 1).padStart(2, '0');
+
   return (
     <motion.div
-      whileHover={{ y: -4 }}
-      className="w-full max-w-3xl bg-gray-900 rounded-lg shadow-lg border border-gray-800"
+      className="group relative glass-card rounded-3xl overflow-hidden"
+      whileHover={{ y: -8 }}
+      transition={{ type: 'spring', stiffness: 260, damping: 22 }}
     >
-      {/* Header - Increased padding and logo size */}
-      <div className="p-8 border-b border-gray-800">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-6">
-            <img 
+      {/* Laurel number watermark */}
+      <span
+        aria-hidden="true"
+        className="absolute -top-6 -right-2 font-display font-extrabold text-[7rem] leading-none select-none opacity-[0.05]"
+        style={{ color: 'var(--ink)' }}
+      >
+        {laurel}
+      </span>
+
+      {/* Header */}
+      <div className="p-7 sm:p-8 border-b flex items-center justify-between gap-4 relative z-10" style={{ borderColor: 'var(--card-border)' }}>
+        <div className="flex items-center gap-5">
+          <motion.div
+            className="w-16 h-16 rounded-2xl overflow-hidden flex items-center justify-center p-2"
+            style={{ background: 'var(--card)', border: '1px solid var(--card-border)' }}
+            whileHover={{ rotate: 8, scale: 1.08 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 14 }}
+          >
+            <img
               src={certificate.platformLogo}
               alt={certificate.platform}
-              className="w-16 h-16 rounded-lg object-cover" // Increased logo size
+              className="w-full h-full object-contain"
             />
-            <div>
-              <h4 className="text-xl font-semibold text-gray-100">
-                {certificate.platform}
-              </h4>
-              <div className="flex items-center gap-3 mt-2">
-                <span className="px-3 py-1.5 bg-green-900/30 text-green-400 text-sm font-medium rounded">
-                  Verified
-                </span>
-                <span className="text-base text-gray-400">
-                  Professional Certificate
-                </span>
-              </div>
+          </motion.div>
+          <div>
+            <h4 className="font-grotesk text-lg font-semibold" style={{ color: 'var(--ink)' }}>
+              {certificate.platform}
+            </h4>
+            <div className="flex items-center gap-2.5 mt-1.5 flex-wrap">
+              <span
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-grotesk font-medium"
+                style={{
+                  background: 'linear-gradient(100deg, var(--accent), var(--accent-2))',
+                  color: '#fff',
+                }}
+              >
+                <BadgeCheck className="w-3.5 h-3.5" />
+                Verified
+              </span>
+              <span className="text-xs font-grotesk" style={{ color: 'var(--ink-faint)' }}>
+                Professional Certificate
+              </span>
             </div>
           </div>
-          
-          {/* Issue Date - Increased text size */}
-          <div className="text-right text-base text-gray-400">
-            {certificate.issueDate}
-          </div>
         </div>
+
+        <motion.span
+          className="hidden sm:flex p-3 rounded-full"
+          style={{ background: 'var(--card)', color: 'var(--accent)' }}
+          animate={{ rotate: [0, 10, 0] }}
+          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <Award className="w-6 h-6" />
+        </motion.span>
       </div>
 
-      {/* Content - Increased padding and spacing */}
-      <div className="p-8">
-        <h3 className="text-2xl font-bold text-white mb-6">
+      {/* Body */}
+      <div className="p-7 sm:p-8 relative z-10">
+        <h3 className="font-display text-2xl font-bold mb-5 leading-snug" style={{ color: 'var(--ink)' }}>
           {certificate.title}
         </h3>
 
-        {/* Skills Section - Increased spacing */}
         {certificate.skills && (
-          <div className="mb-8">
-            <h5 className="text-base font-medium text-gray-300 mb-3">
+          <div className="mb-6">
+            <p
+              className="font-grotesk text-xs uppercase tracking-[0.3em] mb-3"
+              style={{ color: 'var(--ink-faint)' }}
+            >
               Skills Verified
-            </h5>
-            <div className="flex flex-wrap gap-3">
-              {certificate.skills.map((skill, index) => (
-                <span 
-                  key={index}
-                  className="px-4 py-2 bg-gray-800 text-gray-300 text-base rounded-full"
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {certificate.skills.map((skill) => (
+                <motion.span
+                  key={skill}
+                  className="px-3.5 py-1.5 rounded-full text-xs font-grotesk border"
+                  style={{
+                    background: 'var(--card)',
+                    borderColor: 'var(--card-border)',
+                    color: 'var(--ink-soft)',
+                  }}
+                  whileHover={{ scale: 1.07, borderColor: 'var(--accent)' }}
                 >
                   {skill}
-                </span>
+                </motion.span>
               ))}
             </div>
           </div>
         )}
 
-        <motion.a
-          href={certificate.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center justify-between p-6 bg-gray-800 rounded-lg hover:bg-gray-750 transition-colors"
-          whileHover={{ x: 4 }}
-        >
-          <div className="flex items-center gap-4">
-            <svg 
-              className="w-6 h-6 text-blue-400" 
-              fill="none" 
-              viewBox="0 0 24 24" 
-              stroke="currentColor"
-            >
-              <path 
-                strokeLinecap="round" 
-                strokeLinejoin="round" 
-                strokeWidth={2} 
-                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-              />
-            </svg>
-            <div>
-              <span className="block text-base font-medium text-white">
-                Verify Certificate
-              </span>
-              <span className="text-sm text-gray-400">
-                View credential
-              </span>
-            </div>
-          </div>
-          <svg 
-            className="w-6 h-6 text-gray-400" 
-            fill="none" 
-            viewBox="0 0 24 24" 
-            stroke="currentColor"
+        {certificate.url && (
+          <motion.a
+            href={certificate.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="sweep-underline inline-flex items-center gap-2 font-grotesk font-semibold text-sm"
+            style={{ color: 'var(--accent)' }}
+            whileHover={{ x: 4 }}
           >
-            <path 
-              strokeLinecap="round" 
-              strokeLinejoin="round" 
-              strokeWidth={2} 
-              d="M9 5l7 7-7 7" 
-            />
-          </svg>
-        </motion.a>
+            View Credential
+            <ArrowUpRight className="w-4 h-4" />
+          </motion.a>
+        )}
       </div>
     </motion.div>
   );

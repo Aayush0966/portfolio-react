@@ -1,37 +1,44 @@
-import React from 'react';
+import { useEffect, useState } from 'react';
+import { ThemeProvider } from './context/ThemeContext';
 import Header from './components/header/Header';
 import HeroSection from './components/HeroSection/HeroSection';
 import AboutMe from './components/aboutSection/AboutMe';
-import SkillsSection from './components/Skills/Skills'
+import SkillsSection from './components/Skills/Skills';
 import PortfolioSection from './components/portfolioSection/PortfolioSection';
 import CertificatesSection from './components/certificateSection/CertificateSection';
 import ContactMe from './components/ContactSection/ContactMe';
 import Footer from './components/Footer/Footer';
-import "./App.css"
+import './App.css';
 
 function App() {
+  const [introRunning, setIntroRunning] = useState(true);
 
+  useEffect(() => {
+    const timer = setTimeout(() => setIntroRunning(false), 1600);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
-    <>
-      <Header />
+    <ThemeProvider>
+      <div className={introRunning ? 'intro-running' : ''}>
+        {/* Cinematic letterbox bars — part like curtains on load */}
+        <div className="letterbox top" aria-hidden="true" />
+        <div className="letterbox bottom" aria-hidden="true" />
 
-      <HeroSection />
+        <Header />
 
-      <AboutMe />
+        <main>
+          <HeroSection />
+          <AboutMe />
+          <SkillsSection />
+          <PortfolioSection />
+          <CertificatesSection />
+          <ContactMe />
+        </main>
 
-      <SkillsSection />
-
-      <PortfolioSection />
-
-      <CertificatesSection />
-
-      <ContactMe />
-
-      <Footer />
-
-
-    </>
+        <Footer />
+      </div>
+    </ThemeProvider>
   );
 }
 

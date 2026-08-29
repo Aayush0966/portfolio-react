@@ -1,134 +1,118 @@
-import React from 'react';
+
 import { motion } from 'framer-motion';
 import { certificates } from './certificateData.js';
 import CertificateCard from './CertificateCard';
-import SectionHeader from "../common/SectionHeader";
-import AvatarSVG from '/src/assets/certificateAvatar.svg'; // Import the avatar SVG component
+import SectionHeader from '../common/SectionHeader';
+import AvatarSVG from '/src/assets/certificateAvatar.svg';
+import portfolioData from '../../../userData';
+
+const { personalInfo } = portfolioData;
 
 const CertificatesSection = () => {
   const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2, // Certificates will animate one after another
-      },
-    },
+    hidden: {},
+    visible: { transition: { staggerChildren: 0.2, delayChildren: 0.2 } },
   };
 
-  const avatarVariants = {
-    hidden: { x: 100, opacity: 0 },
+  const rise = {
+    hidden: { opacity: 0, y: 44, scale: 0.96, filter: 'blur(6px)' },
     visible: {
-      x: 0,
       opacity: 1,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-        duration: 0.5,
-        damping: 20,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { scale: 0.8, y: 50, opacity: 0 },
-    visible: {
-      scale: 1,
       y: 0,
-      opacity: 1,
-      transition: {
-        type: "spring",
-        stiffness: 300,
-        damping: 15,
-        duration: 0.6,
-        ease: "easeOut",
-      },
+      scale: 1,
+      filter: 'blur(0px)',
+      transition: { duration: 0.85, ease: [0.22, 1, 0.36, 1] },
     },
   };
 
-  const glowVariants = {
-    initial: { opacity: 0.5 },
-    animate: {
-      opacity: [0.5, 0.8, 0.5],
-      scale: [1, 1.2, 1],
-      transition: {
-        duration: 3,
-        repeat: Infinity,
-        ease: 'easeInOut',
-      },
+  const laurelVariants = {
+    hidden: { opacity: 0, scale: 0.6, rotate: -20 },
+    visible: {
+      opacity: 1,
+      scale: 1,
+      rotate: 0,
+      transition: { type: 'spring', stiffness: 200, damping: 16, delay: 0.4 },
     },
   };
 
   return (
     <motion.section
-      className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-900 to-gray-800 flex flex-col justify-center items-center py-24 px-6 relative overflow-hidden"
+      id="certificates"
+      className="scene vignette min-h-screen flex flex-col justify-center py-28 px-5 sm:px-8 lg:px-14"
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.3 }} // Animates when 30% of the section is visible
+      viewport={{ once: true, amount: 0.15 }}
+      variants={containerVariants}
     >
-      {/* Background glow effects */}
-      <motion.div
-        className="absolute w-96 sm:w-[600px] h-96 sm:h-[600px] -top-48 sm:-top-64 -left-48 sm:-left-64 bg-emerald-500/20 rounded-full blur-3xl"
-        variants={glowVariants}
-        initial="initial"
-        animate="animate"
+      {/* Atmosphere */}
+      <div className="scene-sky" style={{ opacity: 0.4 }} />
+      <div
+        className="orb orb-drift w-[34rem] h-[34rem] -top-48 -left-48"
+        style={{ background: 'var(--glow-a)' }}
+        aria-hidden="true"
       />
-      <motion.div
-        className="absolute w-96 sm:w-[600px] h-96 sm:h-[600px] -bottom-48 sm:-bottom-64 -right-48 sm:-right-64 bg-emerald-500/20 rounded-full blur-3xl"
-        variants={glowVariants}
-        initial="initial"
-        animate="animate"
+      <div
+        className="orb orb-drift-slow w-[30rem] h-[30rem] -bottom-44 -right-44"
+        style={{ background: 'var(--glow-b)' }}
+        aria-hidden="true"
       />
-      <div className="mb-16 md:mb-20">
-        <SectionHeader title="Certificates" />
-      </div>
+      <div className="film-grain" aria-hidden="true" />
 
-      <div className="max-w-7xl mx-auto relative z-10 w-full grid grid-cols-1 md:grid-cols-2 gap-12">
-        <div>
-          {/* Certificates grid */}
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }} // Animates when 20% of the section is visible
-            className="grid grid-cols-1 gap-12 md:gap-16 justify-items-center"
-          >
-            {certificates.map((cert) => (
-              <motion.div
-                key={cert.id}
-                variants={itemVariants} // Each certificate will have the "pop-in" effect
-                className="w-full"
-              >
-                <CertificateCard certificate={cert} />
+      <div className="max-w-screen-xl mx-auto w-full relative z-10">
+        <SectionHeader
+          scene="Scene 05 — The Laurels"
+          title="Certificates"
+          tagline="Official selections — credentials stamped by the festival jury."
+        />
+
+        <div className="grid lg:grid-cols-2 gap-12 items-center">
+          {/* Certificate cards */}
+          <motion.div variants={containerVariants} className="space-y-8">
+            {certificates.map((cert, i) => (
+              <motion.div key={cert.id} variants={rise}>
+                <CertificateCard certificate={cert} index={i} />
               </motion.div>
             ))}
           </motion.div>
-        </div>
 
-        <motion.div
-          className="relative w-full flex justify-center lg:justify-end mb-8 md:mb-12 lg:mb-16"
-          variants={avatarVariants}
-        >
+          {/* Laurel artwork */}
           <motion.div
-            className="relative"
-            initial="hidden"
-            animate="visible"
-            exit="exit"
+            variants={laurelVariants}
+            className="relative flex flex-col items-center justify-center"
           >
+            {/* Rotating halo ring */}
+            <div
+              className="sun-ring absolute w-[19rem] h-[19rem] sm:w-[24rem] sm:h-[24rem] rounded-full opacity-70"
+              style={{ filter: 'blur(2px)' }}
+              aria-hidden="true"
+            />
+            <div
+              className="absolute w-[19rem] h-[19rem] sm:w-[24rem] sm:h-[24rem] rounded-full"
+              style={{ background: 'var(--bg)', opacity: 0.3 }}
+              aria-hidden="true"
+            />
+
             <motion.div
-              className="relative z-10 w-56 h-56 sm:w-72 sm:h-72 md:w-80 md:h-80 lg:w-96 lg:h-96 transition-all duration-300 ease-in-out flex items-center justify-center overflow-hidden"
-              whileHover={{ borderColor: "rgba(59, 130, 246, 0.8)" }}
+              className="relative z-10 w-56 h-56 sm:w-72 sm:h-72 md:w-80 md:h-80 glass-card rounded-full overflow-hidden flex items-center justify-center"
+              whileHover={{ scale: 1.06, rotate: 3 }}
+              transition={{ type: 'spring', stiffness: 220, damping: 16 }}
             >
-              <motion.div
-                className="w-full h-full"
-                whileHover={{ scale: 1.15 }}
-                transition={{ type: "spring", stiffness: 300 }}
-              >
-                <img src={AvatarSVG} alt="User Avatar" className="w-full h-full p-4 sm:p-6 md:p-8" />
-              </motion.div>
+              <img
+                src={AvatarSVG}
+                alt={`${personalInfo.name} certificate illustration`}
+                className="w-full h-full p-6"
+              />
             </motion.div>
+
+            <motion.p
+              variants={rise}
+              className="mt-10 font-display italic text-xl text-center max-w-xs"
+              style={{ color: 'var(--ink-soft)' }}
+            >
+              &ldquo;Verified. Stamped. Projected onto the big screen.&rdquo;
+            </motion.p>
           </motion.div>
-        </motion.div>
+        </div>
       </div>
     </motion.section>
   );
